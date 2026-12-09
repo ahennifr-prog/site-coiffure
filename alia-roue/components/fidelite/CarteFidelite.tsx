@@ -39,6 +39,7 @@ export function CarteFidelite({
   const [device, setDevice] = useState<Device>("autre");
   const [standalone, setStandalone] = useState(false);
   const [showIosHelp, setShowIosHelp] = useState(false);
+  const [showWalletSoon, setShowWalletSoon] = useState(false);
   const [notice, setNotice] = useState(welcome);
   const [announce, setAnnounce] = useState("");
   const [copied, setCopied] = useState(false);
@@ -199,13 +200,29 @@ export function CarteFidelite({
         {/* Garder la carte sur son téléphone */}
         {!standalone ? (
           <section className="rise mt-5 space-y-3 [animation-delay:240ms]">
-            {wallet && device !== "ios" ? (
-              <a href={`/api/fidelite/wallet?t=${encodeURIComponent(token)}`} className={keepButton}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/wallet/google-wallet.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
-                <span className="flex-1">Ajouter ma carte en wallet</span>
-                <ChevronRight aria-hidden size={20} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </a>
+            {device !== "ios" ? (
+              wallet ? (
+                <a href={`/api/fidelite/wallet?t=${encodeURIComponent(token)}`} className={keepButton}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/wallet/google-wallet.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
+                  <span className="flex-1">Ajouter ma carte en wallet</span>
+                  <ChevronRight aria-hidden size={20} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </a>
+              ) : (
+                <>
+                  <button type="button" onClick={() => setShowWalletSoon((v) => !v)} aria-expanded={showWalletSoon} aria-controls="wallet-bientot" className={keepButton}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/wallet/google-wallet.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
+                    <span className="flex-1">Ajouter ma carte en wallet</span>
+                    <ChevronRight aria-hidden size={20} className={`shrink-0 transition-transform ${showWalletSoon ? "rotate-90" : ""}`} />
+                  </button>
+                  {showWalletSoon ? (
+                    <p id="wallet-bientot" className="rise rounded-xl bg-anthracite/90 p-4 text-sm text-argent ring-1 ring-trait backdrop-blur">
+                      L&apos;ajout à Google Wallet arrive très bientôt. En attendant, ajoutez cette page à vos favoris ou à l&apos;écran d&apos;accueil pour retrouver votre carte en un geste.
+                    </p>
+                  ) : null}
+                </>
+              )
             ) : null}
             {device === "ios" ? (
               <>
@@ -236,8 +253,6 @@ export function CarteFidelite({
                   </ol>
                 ) : null}
               </>
-            ) : !wallet ? (
-              <p className="text-center text-sm text-gris">Astuce : ajoutez cette page à vos favoris ou à l&apos;écran d&apos;accueil pour la retrouver en un geste.</p>
             ) : null}
           </section>
         ) : null}
