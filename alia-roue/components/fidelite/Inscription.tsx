@@ -92,7 +92,7 @@ export function Inscription({ active, stampsRequired, rewardName }: { active: bo
     <div className="relative min-h-svh overflow-clip">
       <div aria-hidden className="glow pointer-events-none absolute -top-40 -left-32 h-[480px] w-[480px] rounded-full bg-framboise/30 blur-[120px]" />
       <div aria-hidden className="glow pointer-events-none absolute top-1/2 -right-40 h-[520px] w-[520px] rounded-full bg-lilas/25 blur-[130px] [animation-delay:-2.5s]" />
-      <main className="relative mx-auto flex max-w-md flex-col items-center px-5 pt-8 pb-12">
+      <main className="relative mx-auto flex max-w-md flex-col items-center px-5 pt-8 pb-24">
         <Logo size="sm" />
         <p className="mt-6 font-mono text-[11px] tracking-[0.2em] text-argent uppercase">Carte fidélité</p>
         <h1 className="mt-2 text-center font-display text-4xl leading-tight sm:text-5xl">

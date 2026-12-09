@@ -49,7 +49,7 @@ export default async function Reglement() {
     ],
   ];
   return (
-    <main className="mx-auto max-w-2xl px-5 py-10">
+    <main className="mx-auto max-w-2xl px-5 pt-10 pb-24">
       <Link href="/" className="inline-flex min-h-11 items-center text-sm text-argent underline underline-offset-4">
         Retour au jeu
       </Link>

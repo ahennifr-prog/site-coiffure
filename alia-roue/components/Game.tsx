@@ -288,7 +288,7 @@ export function Game({ config }: { config: PublicConfig }) {
       </p>
       {celebrate ? <Confetti /> : null}
 
-      <div className="relative mx-auto flex min-h-svh max-w-6xl flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-24 sm:px-8 sm:pb-8">
+      <div className="relative mx-auto flex min-h-svh max-w-6xl flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-24 sm:px-8">
         <header className="flex items-center justify-between">
           <Logo size="sm" />
           {step === "roue" || step === "gain" ? (

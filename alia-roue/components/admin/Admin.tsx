@@ -38,7 +38,7 @@ export function Admin() {
   }
 
   return (
-    <div className="min-h-svh pb-24 lg:pb-10">
+    <div className="min-h-svh pb-28">
       <header className="sticky top-0 z-20 border-b border-trait bg-noir/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
           <LogoMark className="h-10" />
@@ -60,6 +60,22 @@ export function Admin() {
             <LogOut aria-hidden size={18} />
           </button>
         </div>
+        {/* Onglets sur téléphone : en haut, sous le logo, pour que rien ne les cache
+            (le badge « Powered by Netlify » flotte en bas de l'écran). */}
+        <nav aria-label="Sections de la gestion" className="grid grid-cols-5 border-t border-trait lg:hidden">
+          {TABS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => go(id)}
+              aria-current={tab === id ? "page" : undefined}
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold ${tab === id ? "text-rose" : "text-argent"}`}
+            >
+              <Icon aria-hidden size={20} /> {label}
+              {tab === id ? <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-rose" /> : null}
+            </button>
+          ))}
+        </nav>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-6">
@@ -71,20 +87,6 @@ export function Admin() {
         {tab === "qr" ? <QrTab /> : null}
       </main>
 
-      {/* Onglets en bas sur téléphone, à portée de pouce */}
-      <nav aria-label="Sections de la gestion" className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-trait bg-noir/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden`}>
-        {TABS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => go(id)}
-            aria-current={tab === id ? "page" : undefined}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${tab === id ? "text-rose" : "text-gris"}`}
-          >
-            <Icon aria-hidden size={20} /> {label}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

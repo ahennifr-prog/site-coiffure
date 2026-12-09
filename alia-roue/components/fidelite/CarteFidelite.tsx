@@ -99,7 +99,7 @@ export function CarteFidelite({
         {announce}
       </p>
 
-      <main className="relative mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-12">
+      <main className="relative mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-24">
         {notice ? (
           <div role="status" className="rise mb-5 flex items-start gap-3 rounded-lg bg-vert/15 p-3 text-sm font-semibold text-vert">
             <p className="flex-1">

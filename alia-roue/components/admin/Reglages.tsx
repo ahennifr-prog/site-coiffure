@@ -85,7 +85,35 @@ export function Reglages() {
   }
 
   return (
-    <div className="grid gap-6 pb-28 lg:grid-cols-[1fr_360px]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      {/* Barre d'enregistrement : en haut, sous les onglets, toujours visible */}
+      <div className="sticky top-[7.5rem] z-10 -mx-5 border-b border-trait bg-noir/95 px-5 py-3 backdrop-blur lg:top-16 lg:col-span-2">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm" role="status">
+            {status === "saved" ? (
+              <span className="inline-flex items-center gap-1.5 text-vert">
+                <Check aria-hidden size={16} /> Enregistré. La roue est à jour pour les clientes.
+              </span>
+            ) : status === "error" ? (
+              <span className="text-alerte">L&apos;enregistrement a échoué. Réessayez.</span>
+            ) : dirty ? (
+              <span className="text-rose">Modifications non enregistrées</span>
+            ) : (
+              <span className="text-gris">Tout est enregistré</span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={save}
+            disabled={!dirty || status === "saving"}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-framboise px-6 font-semibold text-white disabled:opacity-40"
+          >
+            {status === "saving" ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : null}
+            Enregistrer
+          </button>
+        </div>
+      </div>
+
       <div className="min-w-0 space-y-6">
         <section className="rounded-xl bg-anthracite p-5 ring-1 ring-trait sm:p-6">
           <div className="flex items-center justify-between gap-4">
@@ -289,7 +317,7 @@ export function Reglages() {
         </section>
       </div>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside className="lg:sticky lg:top-40 lg:self-start">
         <div className="rounded-xl bg-anthracite p-5 ring-1 ring-trait">
           <p className="text-sm font-semibold text-gris">Aperçu de la roue</p>
           <Wheel
@@ -312,33 +340,6 @@ export function Reglages() {
         </div>
       </aside>
 
-      {/* Barre d'enregistrement */}
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-trait bg-noir/95 px-5 py-3 backdrop-blur lg:bottom-0">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <p className="text-sm" role="status">
-            {status === "saved" ? (
-              <span className="inline-flex items-center gap-1.5 text-vert">
-                <Check aria-hidden size={16} /> Enregistré. La roue est à jour pour les clientes.
-              </span>
-            ) : status === "error" ? (
-              <span className="text-alerte">L&apos;enregistrement a échoué. Réessayez.</span>
-            ) : dirty ? (
-              <span className="text-rose">Modifications non enregistrées</span>
-            ) : (
-              <span className="text-gris">Tout est enregistré</span>
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={save}
-            disabled={!dirty || status === "saving"}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-framboise px-6 font-semibold text-white disabled:opacity-40"
-          >
-            {status === "saving" ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : null}
-            Enregistrer
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
