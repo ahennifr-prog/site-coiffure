@@ -48,6 +48,9 @@ export function signJwt(payload: Record<string, unknown>, privateKey: string): s
   return `${head}.${body}.${b64url(sig)}`;
 }
 
+/** Prune très sombre, assortie à la carte en ligne. */
+const CARD_COLOR = "#1F1219";
+
 const fr = (value: string) => ({ defaultValue: { language: "fr-FR", value } });
 
 export function loyaltyClass(origin: string) {
@@ -56,8 +59,8 @@ export function loyaltyClass(origin: string) {
     issuerName: SALON.name,
     programName: "Carte fidélité",
     programLogo: { sourceUri: { uri: `${origin}/wallet/logo.png` }, contentDescription: fr(SALON.name) },
-    heroImage: { sourceUri: { uri: `${origin}/wallet/banniere.png` }, contentDescription: fr(`${SALON.name}, ${SALON.city}`) },
-    hexBackgroundColor: "#0D0D0D",
+    heroImage: { sourceUri: { uri: `${origin}/wallet/banniere-premium.png` }, contentDescription: fr(`${SALON.name}, ${SALON.city} : vos visites récompensées`) },
+    hexBackgroundColor: CARD_COLOR,
     countryCode: "FR",
     reviewStatus: "UNDER_REVIEW",
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",
@@ -69,16 +72,23 @@ export function objectProgress(card: Card, config: LoyaltyConfig) {
   const stamps = Math.min(card.stamps, config.stampsRequired);
   const left = config.stampsRequired - stamps;
   return {
-    loyaltyPoints: { label: "Tampons", balance: { string: `${stamps} / ${config.stampsRequired}` } },
+    loyaltyPoints: { label: "Mes tampons", balance: { string: `${stamps} sur ${config.stampsRequired}` } },
     secondaryLoyaltyPoints: {
-      label: "Récompense",
-      balance: { string: left <= 0 ? "Prête !" : `Encore ${left} visite${left > 1 ? "s" : ""}` },
+      label: config.rewardName,
+      balance: { string: left <= 0 ? "Prête !" : `Dans ${left} visite${left > 1 ? "s" : ""}` },
     },
     textModulesData: [
       {
         id: "recompense",
-        header: `Récompense : ${config.rewardName}`,
-        body: `${config.rewardDetail ? `${config.rewardDetail} ` : ""}Un tampon à chaque visite, ${config.stampsRequired} tampons pour la récompense. Montrez cette carte en caisse.`,
+        header: left <= 0 ? `Votre récompense est prête : ${config.rewardName}` : `Votre prochaine récompense : ${config.rewardName}`,
+        body: left <= 0
+          ? "Montrez cette carte en caisse lors de votre prochaine visite pour en profiter."
+          : `${config.rewardDetail ? `${config.rewardDetail} ` : ""}Encore ${left} visite${left > 1 ? "s" : ""} avant de l'obtenir.`,
+      },
+      {
+        id: "comment",
+        header: "Comment ça marche",
+        body: `Montrez cette carte en caisse à chaque visite : le salon ajoute un tampon. Au bout de ${config.stampsRequired} tampons, la récompense est à vous. Votre carte se met à jour toute seule.`,
       },
     ],
   };
@@ -176,6 +186,34 @@ export async function syncWallet(card: Card, config: LoyaltyConfig, opts: { noti
   } catch (e) {
     console.error("Mise à jour Google Wallet impossible", e);
     return "erreur";
+  }
+}
+
+let classRefreshed = false;
+
+/**
+ * Applique le visuel actuel (bannière, logo, couleur, noms) au programme déjà enregistré chez Google.
+ * Le lien « Ajouter à Google Wallet » ne crée le programme que la première fois : sans cette mise à jour,
+ * un nouveau visuel ne serait jamais pris en compte. Une fois par démarrage du serveur suffit.
+ */
+export async function refreshWalletClass(origin: string): Promise<void> {
+  const sa = serviceAccount();
+  if (classRefreshed || !sa || !walletConfigured()) return;
+  classRefreshed = true;
+  try {
+    const token = await accessToken(sa);
+    const { id: _id, reviewStatus: _r, multipleDevicesAndHoldersAllowedStatus: _m, countryCode: _c, ...visual } = loyaltyClass(origin);
+    const res = await fetch(`${API}/loyaltyClass/${encodeURIComponent(classId())}`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(visual),
+      signal: AbortSignal.timeout(5000),
+    });
+    // 404 : le programme n'existe pas encore, il sera créé au premier ajout.
+    if (!res.ok && res.status !== 404) throw new Error(`Google Wallet ${res.status} ${await res.text()}`);
+  } catch (e) {
+    classRefreshed = false;
+    console.error("Mise à jour du visuel Google Wallet impossible", e);
   }
 }
 

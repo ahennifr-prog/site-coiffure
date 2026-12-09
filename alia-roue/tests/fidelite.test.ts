@@ -159,10 +159,11 @@ describe("Google Wallet", () => {
       expect(obj.id).toBe(`3388000000012345678.alia-${card.code}`);
       expect(obj.classId).toBe("3388000000012345678.alia_coiffure_fidelite");
       expect(obj.barcode.value).toBe(card.code);
-      expect(obj.loyaltyPoints.balance.string).toBe(`0 / ${DEFAULT_LOYALTY.stampsRequired}`);
+      expect(obj.loyaltyPoints.balance.string).toBe(`0 sur ${DEFAULT_LOYALTY.stampsRequired}`);
       expect(obj.linksModuleData.uris[0].uri).toBe(`https://jeu.exemple.fr/carte/${card.token}`);
       expect(JSON.stringify(payload)).not.toContain("612345678");
       expect(payload.payload.loyaltyClasses[0].programLogo.sourceUri.uri).toBe("https://jeu.exemple.fr/wallet/logo.png");
+      expect(payload.payload.loyaltyClasses[0].heroImage.sourceUri.uri).toBe("https://jeu.exemple.fr/wallet/banniere-premium.png");
       setKV(new MemoryKV());
     }
   });
@@ -170,9 +171,13 @@ describe("Google Wallet", () => {
   it("texte de progression de la carte Wallet", async () => {
     const card = await newCard();
     const p = objectProgress({ ...card, stamps: 9 }, DEFAULT_LOYALTY);
-    expect(p.loyaltyPoints.balance.string).toBe("9 / 10");
-    expect(p.secondaryLoyaltyPoints.balance.string).toBe("Encore 1 visite");
-    expect(objectProgress({ ...card, stamps: 10 }, DEFAULT_LOYALTY).secondaryLoyaltyPoints.balance.string).toBe("Prête !");
+    expect(p.loyaltyPoints.balance.string).toBe("9 sur 10");
+    expect(p.secondaryLoyaltyPoints.label).toBe(DEFAULT_LOYALTY.rewardName);
+    expect(p.secondaryLoyaltyPoints.balance.string).toBe("Dans 1 visite");
+    expect(p.textModulesData[0].header).toBe(`Votre prochaine récompense : ${DEFAULT_LOYALTY.rewardName}`);
+    const ready = objectProgress({ ...card, stamps: 10 }, DEFAULT_LOYALTY);
+    expect(ready.secondaryLoyaltyPoints.balance.string).toBe("Prête !");
+    expect(ready.textModulesData[0].header).toBe(`Votre récompense est prête : ${DEFAULT_LOYALTY.rewardName}`);
   });
 
   it("signJwt produit trois parties en base64url", () => {

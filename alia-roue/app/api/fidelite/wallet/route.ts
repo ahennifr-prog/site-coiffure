@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { findCardByToken, getLoyalty } from "@/lib/fidelite";
 import { getConfig, track } from "@/lib/game";
 import { json } from "@/lib/http";
-import { saveUrl, siteOrigin } from "@/lib/wallet";
+import { refreshWalletClass, saveUrl, siteOrigin } from "@/lib/wallet";
 
 /** Redirige vers Google Wallet avec la carte de la cliente, signée par le salon. */
 export async function GET(req: Request) {
@@ -12,6 +12,6 @@ export async function GET(req: Request) {
   const [loyalty, game] = await Promise.all([getLoyalty(), getConfig()]);
   const url = saveUrl(card, loyalty, siteOrigin(req), game.bookingUrl);
   if (!url) return json({ ok: false, error: "wallet_non_configure" }, 503);
-  await track("fid_wallet");
+  await Promise.all([track("fid_wallet"), refreshWalletClass(siteOrigin(req))]);
   return NextResponse.redirect(url, { status: 303, headers: { "Cache-Control": "no-store" } });
 }
