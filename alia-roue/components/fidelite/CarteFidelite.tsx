@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { CalendarCheck, Crown, Phone, PlusSquare, Share, Wallet, X } from "lucide-react";
+import { CalendarCheck, Check, ChevronRight, Copy, MapPin, Phone, PlusSquare, ScanLine, Share, Sparkles, Wallet, X } from "lucide-react";
 import { SALON } from "@/lib/config";
 import type { PublicCard } from "@/lib/fidelite";
-import { LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
+import { Meches, PaquetCadeau } from "./Decor";
 import { CARD_STORAGE } from "./Inscription";
 import { Stamps } from "./Stamps";
 
@@ -40,6 +41,7 @@ export function CarteFidelite({
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [notice, setNotice] = useState(welcome);
   const [announce, setAnnounce] = useState("");
+  const [copied, setCopied] = useState(false);
   const previous = useRef(initial);
 
   useEffect(() => {
@@ -91,17 +93,31 @@ export function CarteFidelite({
 
   const left = card.stampsRequired - card.stamps;
 
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(card.code);
+      setCopied(true);
+      setAnnounce("Code copié.");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* copie refusée par le navigateur */
+    }
+  }
+
+  const keepButton = "group flex min-h-16 w-full items-center gap-4 rounded-full bg-[linear-gradient(180deg,#ffffff,#ece4ea)] py-2.5 pr-5 pl-2.5 text-left font-semibold text-noir shadow-[0_18px_40px_-22px_rgb(242_157_189/0.8)] transition-transform active:scale-[0.98]";
+
   return (
-    <div className="relative min-h-svh overflow-clip">
-      <div aria-hidden className="glow pointer-events-none absolute -top-40 -left-32 h-[440px] w-[440px] rounded-full bg-framboise/30 blur-[120px]" />
-      <div aria-hidden className="glow pointer-events-none absolute top-1/2 -right-40 h-[480px] w-[480px] rounded-full bg-lilas/20 blur-[130px] [animation-delay:-2.5s]" />
+    <div className="relative min-h-svh overflow-clip bg-[radial-gradient(120%_60%_at_0%_30%,rgb(214_90_140/0.22),transparent_60%),radial-gradient(90%_50%_at_100%_100%,rgb(169_139_255/0.12),transparent_60%)]">
+      <Meches className="ondule pointer-events-none absolute -top-6 -right-24 w-[360px] opacity-45 sm:w-[460px]" />
+      <Meches className="ondule pointer-events-none absolute -bottom-10 -left-28 w-[320px] rotate-180 opacity-30 [animation-delay:-7s]" />
+      <div aria-hidden className="glow pointer-events-none absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-framboise/25 blur-[120px]" />
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
 
-      <main className="relative mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-24">
+      <main className="relative mx-auto max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-16 min-[360px]:px-5">
         {notice ? (
-          <div role="status" className="rise mb-5 flex items-start gap-3 rounded-lg bg-vert/15 p-3 text-sm font-semibold text-vert">
+          <div role="status" className="rise mb-4 flex items-start gap-3 rounded-lg bg-vert/15 p-3 text-sm font-semibold text-vert backdrop-blur">
             <p className="flex-1">
               {notice === "nouvelle" ? `Bienvenue ${card.firstName} ! Votre carte est prête. Montrez-la en caisse à chaque visite.` : `Bon retour ${card.firstName} : voici votre carte.`}
             </p>
@@ -111,79 +127,98 @@ export function CarteFidelite({
           </div>
         ) : null}
 
+        <header className="rise text-center">
+          <Logo size="md" className="mx-auto h-24 drop-shadow-[0_6px_24px_rgb(255_255_255/0.15)] min-[360px]:h-28" />
+          <p className="mt-5 text-xs font-medium tracking-[0.42em] text-blanc uppercase min-[360px]:text-sm">Ma carte fidélité</p>
+          <h1 className="chrome-text mt-2 font-display text-5xl leading-tight break-words">
+            <span className="sr-only">Carte fidélité de </span>
+            {card.firstName}
+          </h1>
+        </header>
+
         {/* La carte */}
-        <section aria-labelledby="titre-carte" className="relative overflow-hidden rounded-xl bg-[linear-gradient(145deg,#232428_0%,#17181A_45%,#0D0D0D_100%)] p-5 ring-1 ring-white/10 shadow-[0_40px_80px_-30px_rgb(226_51_107/0.55)] sm:p-6">
-          <div aria-hidden className="absolute -top-24 -right-20 h-56 w-56 rounded-full bg-framboise/25 blur-3xl" />
-          <div className="relative flex items-center justify-between gap-3">
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-argent uppercase">Carte fidélité</p>
-              <h1 id="titre-carte" className="chrome-text mt-1 font-display text-3xl leading-tight">
-                <span className="sr-only">Carte fidélité de </span>
-                {card.firstName}
-              </h1>
+        <section aria-label="Vos tampons" className="carte-premium rise mt-6 rounded-xl p-4 [animation-delay:80ms] min-[360px]:p-5">
+          <div className="relative z-[2]">
+            <Stamps stamps={card.stamps} total={card.stampsRequired} fresh={fresh} premium />
+
+            <div className="mt-5 flex items-center gap-3 rounded-lg bg-[linear-gradient(120deg,rgb(255_255_255/0.06),rgb(255_255_255/0.015))] p-3 ring-1 ring-white/[0.06] min-[360px]:gap-4">
+              <PaquetCadeau className={`w-14 shrink-0 min-[360px]:w-20 min-[400px]:w-24 ${card.rewardReady ? "pop-in" : "flotte"}`} />
+              <span aria-hidden className="hidden h-20 w-px shrink-0 bg-gradient min-[400px]:block-to-b from-transparent via-white/25 to-transparent" />
+              <div className="min-w-0">
+                {card.rewardReady ? (
+                  <p className="text-sm text-blanc min-[360px]:text-base">
+                    <strong className="font-semibold">Votre récompense est prête !</strong>
+                  </p>
+                ) : (
+                  <p className="text-sm text-blanc min-[360px]:text-base">
+                    Encore <strong className="font-bold">{left} visite{left > 1 ? "s" : ""}</strong> avant :
+                  </p>
+                )}
+                <p className="pastille-recompense mt-2 inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 leading-tight font-semibold text-noir min-[400px]:px-4 min-[400px]:text-lg">
+                  <span className="break-words">{card.rewardName}</span>
+                  <Sparkles aria-hidden size={18} className="scintille shrink-0" />
+                </p>
+                {card.rewardReady ? (
+                  <p className="mt-2 text-sm text-argent italic">Montrez cette carte en caisse pour en profiter.</p>
+                ) : card.rewardDetail ? (
+                  <p className="mt-2 text-sm text-argent italic">{card.rewardDetail}</p>
+                ) : null}
+              </div>
             </div>
-            <LogoMark className="h-12" />
-          </div>
-
-          <div className="relative mt-6">
-            <Stamps stamps={card.stamps} total={card.stampsRequired} fresh={fresh} />
-          </div>
-
-          <div className="relative mt-6 rounded-lg bg-white/5 p-4 ring-1 ring-white/10">
-            {card.rewardReady ? (
-              <p className="pop-in flex items-start gap-2 font-semibold text-rose">
-                <Crown aria-hidden size={20} className="mt-0.5 shrink-0" />
-                <span>
-                  Votre récompense est prête : {card.rewardName}. Montrez cette carte en caisse.
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-argent">
-                Encore <strong className="text-blanc">{left} visite{left > 1 ? "s" : ""}</strong> avant : <strong className="text-blanc">{card.rewardName}</strong>
-              </p>
-            )}
-            {card.rewardDetail ? <p className="mt-1 text-xs text-gris">{card.rewardDetail}</p> : null}
           </div>
         </section>
 
         {/* QR code à montrer en caisse */}
-        <section aria-label="Code de la carte à montrer en caisse" className="mt-5 flex items-center gap-4 rounded-xl bg-blanc p-4 text-noir">
+        <section
+          aria-label="Code de la carte à montrer en caisse"
+          className="rise mt-5 flex items-center gap-3 rounded-xl bg-[linear-gradient(135deg,#ffffff_0%,#f6eef3_55%,#eadff0_100%)] p-3 text-noir shadow-[0_30px_60px_-35px_rgb(242_157_189/0.7)] [animation-delay:160ms] min-[360px]:gap-4 min-[360px]:p-4"
+        >
           {svg ? (
-            <div className="aspect-square w-28 shrink-0 min-[360px]:w-32 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="aspect-square w-24 shrink-0 rounded-md bg-white p-1 shadow-sm min-[360px]:w-32 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           ) : (
-            <div className="aspect-square w-28 shrink-0 animate-pulse min-[360px]:w-32 rounded bg-argent/40" />
+            <div className="aspect-square w-24 shrink-0 animate-pulse rounded-md bg-argent/40 min-[360px]:w-32" />
           )}
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">À montrer en caisse</p>
-            <p className="mt-1 text-xs text-[#55585e]">Le salon scanne ce code pour ajouter votre tampon.</p>
-            <p className="tabular mt-2 font-mono text-lg font-medium tracking-wide whitespace-nowrap min-[360px]:text-xl min-[360px]:tracking-wider">{card.code}</p>
+          <span aria-hidden className="h-24 w-px shrink-0 bg-noir/15" />
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[15px] leading-snug font-semibold min-[400px]:text-base">
+              <ScanLine aria-hidden size={18} className="hidden shrink-0 min-[400px]:block" /> À montrer en caisse
+            </p>
+            <p className="mt-1 text-xs text-[#4a4c52] min-[360px]:text-sm">Le salon scanne ce code pour ajouter votre tampon.</p>
+            <button
+              type="button"
+              onClick={copyCode}
+              aria-label={`Copier le code ${card.code}`}
+              className="mt-2.5 flex min-h-11 w-full items-center justify-between gap-1.5 rounded-full bg-white px-3 ring-1 ring-noir/15 min-[360px]:px-4"
+            >
+              <span className="tabular font-mono text-sm font-medium whitespace-nowrap min-[360px]:text-lg min-[360px]:tracking-wide">{card.code}</span>
+              {copied ? <Check aria-hidden size={18} className="shrink-0 text-[#1f7a52]" /> : <Copy aria-hidden size={16} className="shrink-0" />}
+            </button>
           </div>
         </section>
 
         {/* Garder la carte sur son téléphone */}
         {!standalone ? (
-          <section className="mt-5 space-y-3">
+          <section className="rise mt-5 space-y-3 [animation-delay:240ms]">
             {wallet && device !== "ios" ? (
-              <a
-                href={`/api/fidelite/wallet?t=${encodeURIComponent(token)}`}
-                className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-black px-6 text-base font-semibold text-white ring-1 ring-white/25"
-              >
-                <Wallet aria-hidden size={20} /> Ajouter à Google Wallet
+              <a href={`/api/fidelite/wallet?t=${encodeURIComponent(token)}`} className={keepButton}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-noir text-white">
+                  <Wallet aria-hidden size={20} />
+                </span>
+                <span className="flex-1">Ajouter à Google Wallet</span>
+                <ChevronRight aria-hidden size={20} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               </a>
             ) : null}
             {device === "ios" ? (
               <>
-                <button
-                  type="button"
-                  onClick={() => setShowIosHelp((v) => !v)}
-                  aria-expanded={showIosHelp}
-                  aria-controls="aide-iphone"
-                  className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-blanc px-6 text-base font-semibold text-noir"
-                >
-                  <PlusSquare aria-hidden size={20} /> Garder ma carte sur l&apos;iPhone
+                <button type="button" onClick={() => setShowIosHelp((v) => !v)} aria-expanded={showIosHelp} aria-controls="aide-iphone" className={keepButton}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-noir text-white">
+                    <PlusSquare aria-hidden size={20} />
+                  </span>
+                  <span className="flex-1">Garder ma carte sur l&apos;iPhone</span>
+                  <ChevronRight aria-hidden size={20} className={`shrink-0 transition-transform ${showIosHelp ? "rotate-90" : ""}`} />
                 </button>
                 {showIosHelp ? (
-                  <ol id="aide-iphone" className="rise space-y-3 rounded-xl bg-anthracite p-4 text-sm text-argent ring-1 ring-trait">
+                  <ol id="aide-iphone" className="rise space-y-3 rounded-xl bg-anthracite/90 p-4 text-sm text-argent ring-1 ring-trait backdrop-blur">
                     <li className="flex gap-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-framboise text-xs font-bold text-white">1</span>
                       <span>
@@ -209,28 +244,37 @@ export function CarteFidelite({
           </section>
         ) : null}
 
-        <section className="mt-8 grid grid-cols-2 gap-3">
+        <section className="rise mt-5 grid grid-cols-2 gap-3 [animation-delay:300ms]">
           <a
             href={bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-framboise px-3 font-semibold whitespace-nowrap text-white hover:bg-framboise-fonce"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#DA2E65,#B81E50)] px-3 font-semibold whitespace-nowrap text-white shadow-[0_14px_30px_-14px_rgb(218_46_101/0.9),inset_0_1px_0_rgb(255_255_255/0.3)] transition-transform active:scale-[0.98] min-[360px]:text-lg"
           >
-            <CalendarCheck aria-hidden size={18} className="hidden shrink-0 min-[360px]:block" /> Rendez-vous
+            <CalendarCheck aria-hidden size={20} className="hidden shrink-0 min-[360px]:block" /> Rendez-vous
           </a>
-          <a href={SALON.phoneHref} className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-anthracite px-3 font-semibold whitespace-nowrap ring-1 ring-trait">
-            <Phone aria-hidden size={18} className="hidden shrink-0 min-[360px]:block" /> Appeler
+          <a
+            href={SALON.phoneHref}
+            className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-noir/70 px-3 font-semibold whitespace-nowrap ring-1 ring-white/20 backdrop-blur transition-transform active:scale-[0.98] min-[360px]:text-lg"
+          >
+            <Phone aria-hidden size={20} className="hidden shrink-0 min-[360px]:block" /> Appeler
           </a>
         </section>
 
-        <p className="mt-8 text-center text-xs text-gris">
-          {SALON.name} · {SALON.address}
-          <br />
-          {card.rewardsUsed > 0 ? `${card.rewardsUsed} récompense${card.rewardsUsed > 1 ? "s" : ""} déjà obtenue${card.rewardsUsed > 1 ? "s" : ""}. ` : ""}
-          <Link href="/reglement#fidelite" className="underline underline-offset-4">
-            Conditions et données
-          </Link>
-        </p>
+        <footer className="mt-8 text-center text-sm text-argent">
+          <p className="flex items-start justify-center gap-2">
+            <MapPin aria-hidden size={18} className="mt-0.5 shrink-0" />
+            <span>
+              {SALON.name} · {SALON.address}
+            </span>
+          </p>
+          <p className="mt-3 text-xs text-gris">
+            {card.rewardsUsed > 0 ? `${card.rewardsUsed} récompense${card.rewardsUsed > 1 ? "s" : ""} déjà obtenue${card.rewardsUsed > 1 ? "s" : ""}. ` : ""}
+            <Link href="/reglement#fidelite" className="underline underline-offset-4">
+              Conditions et données
+            </Link>
+          </p>
+        </footer>
       </main>
     </div>
   );
