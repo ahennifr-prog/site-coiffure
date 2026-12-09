@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { CalendarCheck, Check, ChevronRight, Copy, MapPin, Phone, PlusSquare, ScanLine, Share, Sparkles, Wallet, X } from "lucide-react";
+import { CalendarCheck, Check, ChevronRight, Copy, MapPin, Phone, ScanLine, Share, Sparkles, X } from "lucide-react";
 import { SALON } from "@/lib/config";
 import type { PublicCard } from "@/lib/fidelite";
 import { Logo } from "@/components/Logo";
@@ -201,24 +201,22 @@ export function CarteFidelite({
           <section className="rise mt-5 space-y-3 [animation-delay:240ms]">
             {wallet && device !== "ios" ? (
               <a href={`/api/fidelite/wallet?t=${encodeURIComponent(token)}`} className={keepButton}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-noir text-white">
-                  <Wallet aria-hidden size={20} />
-                </span>
-                <span className="flex-1">Ajouter à Google Wallet</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/wallet/google-wallet.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
+                <span className="flex-1">Ajouter ma carte en wallet</span>
                 <ChevronRight aria-hidden size={20} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               </a>
             ) : null}
             {device === "ios" ? (
               <>
                 <button type="button" onClick={() => setShowIosHelp((v) => !v)} aria-expanded={showIosHelp} aria-controls="aide-iphone" className={keepButton}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-noir text-white">
-                    <PlusSquare aria-hidden size={20} />
-                  </span>
-                  <span className="flex-1">Garder ma carte sur l&apos;iPhone</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/wallet/apple-wallet.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-[10px] object-contain" />
+                  <span className="flex-1">Ajouter ma carte en wallet</span>
                   <ChevronRight aria-hidden size={20} className={`shrink-0 transition-transform ${showIosHelp ? "rotate-90" : ""}`} />
                 </button>
                 {showIosHelp ? (
-                  <ol id="aide-iphone" className="rise space-y-3 rounded-xl bg-anthracite/90 p-4 text-sm text-argent ring-1 ring-trait backdrop-blur">
+                  <ol id="aide-iphone" aria-label="Sur iPhone, la carte s'ajoute à l'écran d'accueil" className="rise space-y-3 rounded-xl bg-anthracite/90 p-4 text-sm text-argent ring-1 ring-trait backdrop-blur">
                     <li className="flex gap-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-framboise text-xs font-bold text-white">1</span>
                       <span>
@@ -233,7 +231,7 @@ export function CarteFidelite({
                     </li>
                     <li className="flex gap-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-framboise text-xs font-bold text-white">3</span>
-                      <span>Votre carte ALIA s&apos;ouvre ensuite comme une application, toujours à jour.</span>
+                      <span>Votre carte ALIA apparaît sur l&apos;écran d&apos;accueil et s&apos;ouvre comme une application, toujours à jour.</span>
                     </li>
                   </ol>
                 ) : null}
