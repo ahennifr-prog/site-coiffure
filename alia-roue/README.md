@@ -7,6 +7,8 @@ Page de jeu pour les clientes du salon ALIA coiffure (Champigny-sur-Marne) et es
 - **Salon** (`/gestion`, protégé par mot de passe) : caisse (vérifier et valider un code), suivi (scans, parties,
   avis, retraits, export Excel), réglages de la roue (cadeaux, chances, part des gros cadeaux, validité,
   délai, fréquence de jeu, liens), QR code téléchargeable.
+- **Carte de fidélité** (`/fidelite`, `/carte/…`, onglet Fidélité de la gestion) : tampons, récompense, Google Wallet
+  et écran d'accueil iPhone. Voir `FIDELITE.md`.
 - **Règlement et données** (`/reglement`).
 
 Mise en ligne : voir `DEPLOIEMENT.md`.
@@ -25,6 +27,6 @@ mémoire en local (développement uniquement, bandeau rouge dans le suivi).
 ```bash
 npm install
 ADMIN_PASSWORD=test npm run dev     # http://localhost:3000 et /gestion
-npm test                            # 20 tests, dont le parcours complet sur un serveur Netlify Blobs local
+npm test                            # 36 tests, dont le parcours complet sur un serveur Netlify Blobs local
 BASE_URL=http://localhost:3000/ ADMIN_PASSWORD=test node scripts/parcours.mjs   # parcours complet dans Chromium
 ```

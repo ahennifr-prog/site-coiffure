@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BarChart3, LogOut, QrCode, Receipt, SlidersHorizontal } from "lucide-react";
+import { BarChart3, LogOut, QrCode, Receipt, SlidersHorizontal, Stamp } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { Caisse } from "./Caisse";
+import { Fidelite } from "./Fidelite";
 import { QrTab } from "./QrTab";
 import { Reglages } from "./Reglages";
 import { Suivi } from "./Suivi";
 
 const TABS = [
   { id: "caisse", label: "Caisse", Icon: Receipt },
+  { id: "fidelite", label: "Fidélité", Icon: Stamp },
   { id: "suivi", label: "Suivi", Icon: BarChart3 },
   { id: "roue", label: "Roue", Icon: SlidersHorizontal },
   { id: "qr", label: "QR code", Icon: QrCode },
@@ -63,13 +65,14 @@ export function Admin() {
       <main className="mx-auto max-w-6xl px-5 py-6">
         <h1 className="sr-only">Gestion du jeu ALIA coiffure : {TABS.find((t) => t.id === tab)?.label}</h1>
         {tab === "caisse" ? <Caisse /> : null}
+        {tab === "fidelite" ? <Fidelite /> : null}
         {tab === "suivi" ? <Suivi /> : null}
         {tab === "roue" ? <Reglages /> : null}
         {tab === "qr" ? <QrTab /> : null}
       </main>
 
       {/* Onglets en bas sur téléphone, à portée de pouce */}
-      <nav aria-label="Sections de la gestion" className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-trait bg-noir/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden`}>
+      <nav aria-label="Sections de la gestion" className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-trait bg-noir/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden`}>
         {TABS.map(({ id, label, Icon }) => (
           <button
             key={id}

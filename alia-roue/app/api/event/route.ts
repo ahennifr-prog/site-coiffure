@@ -7,6 +7,7 @@ const ALLOWED: Record<string, StatField> = {
   avis_ouvert: "avis_ouverts",
   avis_clic: "avis_clics",
   avis_ferme: "avis_fermes",
+  fidelite_visite: "fid_visites",
 };
 
 export async function POST(req: Request) {

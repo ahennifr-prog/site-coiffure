@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SALON } from "@/lib/config";
+import { CARD_TTL_DAYS, getLoyalty } from "@/lib/fidelite";
 import { getConfig } from "@/lib/game";
 import { Logo } from "@/components/Logo";
 
@@ -8,8 +9,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Règlement et données | ALIA coiffure" };
 
 export default async function Reglement() {
-  const c = await getConfig();
-  const sections: [string, string[]][] = [
+  const [c, f] = await Promise.all([getConfig(), getLoyalty()]);
+  const sections: [string, string[], string?][] = [
     [
       "Le jeu",
       [
@@ -34,6 +35,18 @@ export default async function Reglement() {
         `Pour les consulter, les corriger ou les supprimer, contactez le salon au ${SALON.phone}. Vous pouvez aussi saisir la CNIL (cnil.fr).`,
       ],
     ],
+    [
+      "La carte de fidélité",
+      [
+        `Carte gratuite et sans obligation d'achat, proposée par ${SALON.name}. Une carte par personne et par numéro de téléphone.`,
+        `Un tampon est ajouté par le salon à chaque visite avec prestation. Au bout de ${f.stampsRequired} tampons, la cliente reçoit la récompense : ${f.rewardName}. La carte repart alors de zéro.`,
+        "La récompense n'est ni échangeable, ni remboursable. Le salon peut modifier la récompense ou le nombre de tampons ; les tampons déjà obtenus restent acquis.",
+        "La carte n'a aucun lien avec les avis Google : aucun tampon ni récompense n'est donné en échange d'un avis.",
+        `${SALON.name} enregistre votre prénom, votre numéro de téléphone et l'historique de vos tampons pour tenir votre carte. Base légale : votre consentement. Ces données ne sont ni revendues, ni utilisées pour de la publicité.`,
+        `Elles sont supprimées automatiquement après ${Math.round(CARD_TTL_DAYS / 365)} ans sans visite, ou plus tôt sur simple demande au ${SALON.phone}. Si vous ajoutez la carte à Google Wallet, Google la conserve dans votre compte selon ses propres règles ; vous pouvez la retirer à tout moment depuis l'application.`,
+      ],
+      "fidelite",
+    ],
   ];
   return (
     <main className="mx-auto max-w-2xl px-5 py-10">
@@ -44,8 +57,8 @@ export default async function Reglement() {
         <Logo />
       </div>
       <h1 className="mt-8 font-display text-4xl">Règlement et données</h1>
-      {sections.map(([h, ps]) => (
-        <section key={h} className="mt-8">
+      {sections.map(([h, ps, id]) => (
+        <section key={h} id={id} className="mt-8 scroll-mt-6">
           <h2 className="text-lg font-semibold text-rose">{h}</h2>
           {ps.map((p) => (
             <p key={p} className="mt-2 text-argent">

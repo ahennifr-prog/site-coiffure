@@ -131,6 +131,12 @@ function Ticket({ play, bookingUrl }: { play: ClientPlay; bookingUrl: string }) 
       >
         Prendre rendez-vous
       </a>
+      <Link
+        href="/fidelite"
+        className="mt-3 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-anthracite px-6 text-base font-semibold ring-1 ring-trait"
+      >
+        Créer ma carte fidélité
+      </Link>
     </div>
   );
 }

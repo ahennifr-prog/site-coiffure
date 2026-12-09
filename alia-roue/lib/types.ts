@@ -45,4 +45,5 @@ export interface Play {
   consentText: string;
 }
 
-export type StatField = "visites" | "avis_ouverts" | "avis_clics" | "avis_fermes" | "parties" | "retraits" | "deja_joue";
+export type StatField = "visites" | "avis_ouverts" | "avis_clics" | "avis_fermes" | "parties" | "retraits" | "deja_joue"
+  | "fid_cartes" | "fid_tampons" | "fid_recompenses" | "fid_wallet" | "fid_visites";
