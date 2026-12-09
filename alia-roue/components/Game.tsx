@@ -380,7 +380,7 @@ export function Game({ config }: { config: PublicConfig }) {
                     Retrouver mon cadeau
                   </button>
                 ) : null}
-                <p className="mt-6 text-xs text-gris">
+                <p className="mt-6 text-xs text-argent">
                   Jeu gratuit, sans obligation d&apos;achat. Une participation par personne
                   {config.replayDays > 0 ? ` tous les ${config.replayDays} jours` : ""}.{" "}
                   <Link href="/reglement" className="underline underline-offset-2">
@@ -501,7 +501,7 @@ export function Game({ config }: { config: PublicConfig }) {
           </div>
         </main>
 
-        <footer className="mt-auto flex flex-col items-center gap-1 border-t border-trait pt-5 text-center text-xs text-gris sm:flex-row sm:justify-between sm:text-left">
+        <footer className="mt-auto flex flex-col items-center gap-1 border-t border-trait pt-5 text-center text-xs text-argent sm:flex-row sm:justify-between sm:text-left">
           <p className="inline-flex items-center gap-1.5">
             <MapPin aria-hidden size={14} /> {SALON.address}
           </p>

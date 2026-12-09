@@ -10,7 +10,7 @@
   --color-argent: #C9CDD3;
   --color-blanc: #ECEEF1;
   --color-gris: #9AA0A8;
-  --color-framboise: #E2336B;
+  --color-framboise: #DA2E65; /* #E2336B éclaircissait trop le texte blanc des boutons (contraste 4,3 au lieu de 4,5) */
   --color-framboise-fonce: #B81E50;
   --color-lilas: #A98BFF;
   --color-rose: #F6B8CC;

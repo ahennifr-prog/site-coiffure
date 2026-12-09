@@ -9,7 +9,8 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const plays = await listPlays(5000);
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  // Une valeur qui commence par =, +, - ou @ serait lue comme une formule par Excel.
+  const esc = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   const rows = [
     ["Date", "Prénom", "Téléphone", "Cadeau", "Type", "Code", "Valable du", "Jusqu'au", "Statut", "Retiré le"],
     ...plays.map((p) => [

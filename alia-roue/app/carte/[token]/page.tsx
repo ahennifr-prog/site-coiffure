@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import { CarteFidelite } from "@/components/fidelite/CarteFidelite";
+import { CarteIntrouvable } from "@/components/fidelite/CarteIntrouvable";
 import { findCardByToken, getLoyalty, publicCard } from "@/lib/fidelite";
 import { getConfig } from "@/lib/game";
 import { walletConfigured } from "@/lib/wallet";
@@ -27,7 +27,7 @@ export default async function Carte({ params, searchParams }: Props) {
   const { token } = await params;
   const sp = await searchParams;
   const card = await findCardByToken(token);
-  if (!card) notFound();
+  if (!card) return <CarteIntrouvable token={token} />;
   const [loyalty, game] = await Promise.all([getLoyalty(), getConfig()]);
   return (
     <CarteFidelite

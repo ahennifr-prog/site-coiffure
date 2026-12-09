@@ -6,7 +6,8 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const [cards, config] = await Promise.all([listCards(5000), getLoyalty()]);
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  // Une valeur qui commence par =, +, - ou @ serait lue comme une formule par Excel.
+  const esc = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   const rows = [
     ["Inscrite le", "Prénom", "Téléphone", "Carte", "Tampons actuels", "Tampons au total", "Récompenses offertes", "Récompense prête", "Dernier tampon"],
     ...cards.map((c) => [

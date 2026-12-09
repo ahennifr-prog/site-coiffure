@@ -9,6 +9,18 @@ export function Scanner({ onResult, onClose }: { onResult: (text: string) => voi
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
   const done = useRef(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      back?.focus();
+    };
+  }, [onClose]);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -61,16 +73,16 @@ export function Scanner({ onResult, onClose }: { onResult: (text: string) => voi
     <div role="dialog" aria-modal="true" aria-label="Scanner une carte fidélité" className="fixed inset-0 z-50 flex flex-col bg-black">
       <div className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
         <p className="font-semibold">Scannez le QR code de la carte</p>
-        <button type="button" onClick={onClose} aria-label="Fermer la caméra" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer la caméra" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
           <X aria-hidden size={20} />
         </button>
       </div>
       <div className="relative flex-1 overflow-hidden">
-        <video ref={video} playsInline muted className="h-full w-full object-cover" />
+        <video ref={video} playsInline muted aria-label="Image de la caméra" className="h-full w-full object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="aspect-square w-[min(70vw,320px)] rounded-2xl ring-4 ring-framboise shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]" />
         </div>
-        {error ? <p className="absolute inset-x-5 bottom-8 rounded-lg bg-alerte/90 p-3 text-sm font-semibold text-noir">{error}</p> : null}
+        {error ? <p role="alert" className="absolute inset-x-5 bottom-8 rounded-lg bg-alerte/90 p-3 text-sm font-semibold text-noir">{error}</p> : null}
       </div>
     </div>
   );

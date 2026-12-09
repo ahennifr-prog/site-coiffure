@@ -121,7 +121,13 @@ export type PublicCard = ReturnType<typeof publicCard>;
 
 export type JoinResult =
   | { ok: true; already: boolean; card: Card }
-  | { ok: false; error: "inactive" | "firstName" | "phone" | "consent" | "rate" };
+  | { ok: false; error: "inactive" | "firstName" | "phone" | "consent" | "rate" | "autre_prenom" };
+
+/** « Inès », « ines », « INES » sont le même prénom. */
+export const samePerson = (a: string, b: string) => {
+  const n = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  return n(a) === n(b);
+};
 
 export async function joinLoyalty(
   input: { firstName: unknown; phone: unknown; consent: unknown; consentText: unknown },
@@ -140,10 +146,11 @@ export async function joinLoyalty(
   const store = kv();
   if ((await store.incr(K.rate(ip), 3600)) > 30) return { ok: false, error: "rate" };
 
-  // Une seule carte par numéro : on renvoie la carte existante.
+  // Une seule carte par numéro : on renvoie la carte existante, seulement avec le même prénom
+  // (un numéro seul ne suffit pas pour ouvrir la carte de quelqu'un d'autre).
   const existingCode = await store.get<string>(K.phone(phone));
   const existing = existingCode ? await store.get<Card>(K.card(existingCode)) : null;
-  if (existing) return { ok: true, already: true, card: existing };
+  if (existing) return samePerson(existing.firstName, firstName) ? { ok: true, already: true, card: existing } : { ok: false, error: "autre_prenom" };
 
   let code = newCardCode(rand);
   for (let i = 0; i < 6 && !(await store.set(K.card(code), "reserve", { nx: true, ex: 60 })); i++) code = newCardCode(rand);
@@ -153,7 +160,7 @@ export async function joinLoyalty(
     await store.del(K.card(code));
     const other = await store.get<string>(K.phone(phone));
     const card = other ? await store.get<Card>(K.card(other)) : null;
-    if (card) return { ok: true, already: true, card };
+    if (card) return samePerson(card.firstName, firstName) ? { ok: true, already: true, card } : { ok: false, error: "autre_prenom" };
     await store.set(K.phone(phone), code, { ex: TTL });
   }
 

@@ -6,7 +6,8 @@ export function Stamps({ stamps, total, size = "md", fresh = -1 }: { stamps: num
   const dim = size === "sm" ? "h-8 w-8" : "h-11 w-11 sm:h-12 sm:w-12";
   const icon = size === "sm" ? 14 : 20;
   return (
-    <ol
+    <div
+      role="img"
       aria-label={`${stamps} tampon${stamps > 1 ? "s" : ""} sur ${total}`}
       className="grid justify-items-center gap-2.5"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
@@ -15,7 +16,7 @@ export function Stamps({ stamps, total, size = "md", fresh = -1 }: { stamps: num
         const filled = i < stamps;
         const last = i === total - 1;
         return (
-          <li
+          <span
             key={i}
             aria-hidden
             className={`flex ${dim} items-center justify-center rounded-full text-xs font-semibold transition-colors ${
@@ -27,9 +28,9 @@ export function Stamps({ stamps, total, size = "md", fresh = -1 }: { stamps: num
             }`}
           >
             {filled ? <Check size={icon} strokeWidth={3} /> : last ? <Gift size={icon} /> : i + 1}
-          </li>
+          </span>
         );
       })}
-    </ol>
+    </div>
   );
 }

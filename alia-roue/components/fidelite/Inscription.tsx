@@ -69,6 +69,8 @@ export function Inscription({ active, stampsRequired, rewardName }: { active: bo
             ? "La carte de fidélité est en pause pour le moment."
             : data.error === "rate"
               ? "Trop d'inscriptions depuis cette connexion. Réessayez dans un moment."
+              : data.error === "autre_prenom"
+                ? "Ce numéro a déjà une carte à un autre prénom. Vérifiez le prénom, ou demandez au salon."
               : "Vérifiez vos informations et réessayez.",
         );
         setLoading(false);
@@ -110,7 +112,7 @@ export function Inscription({ active, stampsRequired, rewardName }: { active: bo
         ) : (
           <form noValidate onSubmit={submit} className="rise mt-6 w-full rounded-xl bg-anthracite/90 p-5 ring-1 ring-trait backdrop-blur sm:p-7">
             <h2 className="font-display text-2xl">Créer ma carte</h2>
-            <p className="mt-1 text-sm text-argent">Gratuit, en 20 secondes. Déjà une carte ? Indiquez le même numéro pour la retrouver.</p>
+            <p className="mt-1 text-sm text-argent">Gratuit, en 20 secondes. Déjà une carte ? Indiquez le même prénom et le même numéro pour la retrouver.</p>
             <div className="mt-5 space-y-4">
               <div>
                 <label htmlFor="prenom" className="block text-sm font-semibold">

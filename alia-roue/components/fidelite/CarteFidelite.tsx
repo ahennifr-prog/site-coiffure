@@ -105,7 +105,7 @@ export function CarteFidelite({
             <p className="flex-1">
               {notice === "nouvelle" ? `Bienvenue ${card.firstName} ! Votre carte est prête. Montrez-la en caisse à chaque visite.` : `Bon retour ${card.firstName} : voici votre carte.`}
             </p>
-            <button type="button" onClick={() => setNotice(null)} aria-label="Fermer" className="-m-2 inline-flex h-9 w-9 shrink-0 items-center justify-center">
+            <button type="button" onClick={() => setNotice(null)} aria-label="Fermer" className="-m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
               <X aria-hidden size={16} />
             </button>
           </div>
@@ -118,6 +118,7 @@ export function CarteFidelite({
             <div>
               <p className="font-mono text-[11px] tracking-[0.2em] text-argent uppercase">Carte fidélité</p>
               <h1 id="titre-carte" className="chrome-text mt-1 font-display text-3xl leading-tight">
+                <span className="sr-only">Carte fidélité de </span>
                 {card.firstName}
               </h1>
             </div>
@@ -148,14 +149,14 @@ export function CarteFidelite({
         {/* QR code à montrer en caisse */}
         <section aria-label="Code de la carte à montrer en caisse" className="mt-5 flex items-center gap-4 rounded-xl bg-blanc p-4 text-noir">
           {svg ? (
-            <div className="aspect-square w-32 shrink-0 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="aspect-square w-28 shrink-0 min-[360px]:w-32 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           ) : (
-            <div className="aspect-square w-32 shrink-0 animate-pulse rounded bg-argent/40" />
+            <div className="aspect-square w-28 shrink-0 animate-pulse min-[360px]:w-32 rounded bg-argent/40" />
           )}
           <div className="min-w-0">
             <p className="text-sm font-semibold">À montrer en caisse</p>
             <p className="mt-1 text-xs text-[#55585e]">Le salon scanne ce code pour ajouter votre tampon.</p>
-            <p className="tabular mt-2 font-mono text-xl font-medium tracking-wider">{card.code}</p>
+            <p className="tabular mt-2 font-mono text-lg font-medium tracking-wide whitespace-nowrap min-[360px]:text-xl min-[360px]:tracking-wider">{card.code}</p>
           </div>
         </section>
 
@@ -176,16 +177,17 @@ export function CarteFidelite({
                   type="button"
                   onClick={() => setShowIosHelp((v) => !v)}
                   aria-expanded={showIosHelp}
+                  aria-controls="aide-iphone"
                   className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-blanc px-6 text-base font-semibold text-noir"
                 >
                   <PlusSquare aria-hidden size={20} /> Garder ma carte sur l&apos;iPhone
                 </button>
                 {showIosHelp ? (
-                  <ol className="rise space-y-3 rounded-xl bg-anthracite p-4 text-sm text-argent ring-1 ring-trait">
+                  <ol id="aide-iphone" className="rise space-y-3 rounded-xl bg-anthracite p-4 text-sm text-argent ring-1 ring-trait">
                     <li className="flex gap-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-framboise text-xs font-bold text-white">1</span>
                       <span>
-                        Dans Safari, touchez <Share aria-label="le bouton Partager" size={16} className="inline align-text-bottom text-blanc" /> en bas de l&apos;écran.
+                        Touchez le bouton Partager <Share aria-hidden size={16} className="inline align-text-bottom text-blanc" /> (en bas dans Safari, en haut à droite dans Chrome).
                       </span>
                     </li>
                     <li className="flex gap-3">
@@ -212,12 +214,12 @@ export function CarteFidelite({
             href={bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-framboise px-4 font-semibold text-white hover:bg-framboise-fonce"
+            className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-framboise px-3 font-semibold whitespace-nowrap text-white hover:bg-framboise-fonce"
           >
-            <CalendarCheck aria-hidden size={18} /> Rendez-vous
+            <CalendarCheck aria-hidden size={18} className="hidden shrink-0 min-[360px]:block" /> Rendez-vous
           </a>
-          <a href={SALON.phoneHref} className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-anthracite px-4 font-semibold ring-1 ring-trait">
-            <Phone aria-hidden size={18} /> Appeler
+          <a href={SALON.phoneHref} className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-anthracite px-3 font-semibold whitespace-nowrap ring-1 ring-trait">
+            <Phone aria-hidden size={18} className="hidden shrink-0 min-[360px]:block" /> Appeler
           </a>
         </section>
 

@@ -179,3 +179,12 @@ describe("Google Wallet", () => {
     expect(signJwt({ a: 1 }, pem).split(".")).toHaveLength(3);
   });
 });
+
+describe("protection des cartes", () => {
+  it("le même numéro avec un autre prénom n'ouvre pas la carte", async () => {
+    const card = await newCard();
+    expect(await joinLoyalty({ ...input, firstName: "Sarah" }, "ip")).toEqual({ ok: false, error: "autre_prenom" });
+    const again = await joinLoyalty({ ...input, firstName: " INES " }, "ip");
+    expect(again.ok && again.already && again.card.code === card.code).toBe(true);
+  });
+});

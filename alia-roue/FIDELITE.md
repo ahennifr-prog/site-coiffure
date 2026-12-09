@@ -8,7 +8,8 @@
   - **iPhone** : bouton **Garder ma carte sur l'iPhone**, qui explique comment l'ajouter à l'écran d'accueil (Partager, puis
     Sur l'écran d'accueil). L'icône ALIA ouvre directement sa carte, toujours à jour. (Une vraie carte Apple Wallet demande un
     compte Apple Developer payant : non fait.)
-  - Une carte par numéro. Si la cliente se réinscrit avec le même numéro, elle retrouve sa carte.
+  - Une carte par numéro. Si la cliente se réinscrit avec le même prénom et le même numéro, elle retrouve sa carte
+    (un numéro seul ne suffit pas : personne ne peut ouvrir la carte d'une autre cliente en tapant son numéro).
 - **Salon** (onglet **Fidélité** de `/gestion`) :
   - **Scanner la carte** : ouvre la caméra et lit le QR code de la carte (Wallet ou écran du téléphone). On peut aussi taper le code `FID-XXXXXX`.
   - **Ajouter un tampon**, ou **Offrir la récompense** quand la carte est complète (elle repart alors de zéro), ou **Retirer le dernier tampon** en cas d'erreur.

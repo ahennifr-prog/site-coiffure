@@ -86,7 +86,7 @@ export function Reglages() {
 
   return (
     <div className="grid gap-6 pb-28 lg:grid-cols-[1fr_360px]">
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <section className="rounded-xl bg-anthracite p-5 ring-1 ring-trait sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>

@@ -76,6 +76,8 @@ export function Fidelite() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const closeScan = useCallback(() => setScanning(false), []);
+
   async function act(card: Card, action: "tampon" | "annuler" | "recompense", force = false) {
     setBusy(true);
     setMessage(null);
@@ -141,7 +143,7 @@ export function Fidelite() {
 
   return (
     <div className="space-y-6">
-      {scanning ? <Scanner onResult={onScan} onClose={() => setScanning(false)} /> : null}
+      {scanning ? <Scanner onResult={onScan} onClose={closeScan} /> : null}
 
       <section className="rounded-xl bg-anthracite p-5 ring-1 ring-trait sm:p-6">
         <h2 className="font-display text-2xl">Ajouter un tampon</h2>
@@ -233,7 +235,7 @@ export function Fidelite() {
                 type="button"
                 disabled={busy}
                 onClick={() => act(found, "tampon")}
-                className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-vert px-5 text-lg font-semibold text-noir disabled:opacity-60"
+                className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-vert px-5 text-base font-semibold whitespace-nowrap text-noir disabled:opacity-60 min-[360px]:text-lg"
               >
                 <Check aria-hidden size={22} strokeWidth={3} /> Ajouter un tampon
               </button>
